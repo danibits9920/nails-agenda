@@ -1,0 +1,42 @@
+node_modules
+.next
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+docker-compose.*.yml
+
+# env files (provided at build/runtime, never baked in)
+.env*
+
+# IDE / editor
+.vscode
+.idea
+.cursor
+.claude
+.codex
+.agents
+.impeccable
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and artifacts
+*.log
+coverage
+.nyc_output
+graphify-out
+
+# Vercel artifacts
+.vercel
+
+# Documentation / project meta
+README.md
+*.md
+skills-lock.json
+
+# TypeScript build info
+*.tsbuildinfo
+next-env.d.ts
