@@ -43,6 +43,8 @@ function businessToUtc(date: string, time: string): Date {
 /** 'YYYYMMDDTHHMMSSZ', el formato que piden Google y los .ics. */
 const sello = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 
+const UBICACION = 'Santiago Centro · Metro U. de Chile'
+
 const titulo = (c: CitaCalendario) => `${c.serviceName} · ${NEGOCIO}`
 
 const descripcion = (c: CitaCalendario) =>
@@ -53,8 +55,9 @@ export function googleCalendarUrl(c: CitaCalendario): string {
   const q = new URLSearchParams({
     action:  'TEMPLATE',
     text:    titulo(c),
-    dates:   `${sello(businessToUtc(c.date, c.startTime))}/${sello(businessToUtc(c.date, c.endTime))}`,
-    details: descripcion(c),
+    dates:    `${sello(businessToUtc(c.date, c.startTime))}/${sello(businessToUtc(c.date, c.endTime))}`,
+    location: UBICACION,
+    details:  descripcion(c),
   })
   return `https://calendar.google.com/calendar/render?${q}`
 }
@@ -101,6 +104,7 @@ export function icsCita(c: CitaCalendario): string {
     `DTSTART:${sello(businessToUtc(c.date, c.startTime))}`,
     `DTEND:${sello(businessToUtc(c.date, c.endTime))}`,
     `SUMMARY:${escIcs(titulo(c))}`,
+    `LOCATION:${escIcs(UBICACION)}`,
     `DESCRIPTION:${escIcs(descripcion(c))}`,
     ...aviso('P1D'),
     ...aviso('PT2H'),

@@ -160,7 +160,7 @@ export default async function LandingPage() {
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/85 backdrop-blur-sm border border-[var(--color-border)] rounded-full text-xs font-semibold text-[var(--color-ink-secondary)]">
                   <MapPin size={12} className="text-[var(--color-primary-dark)]" />
-                  Santiago, Chile
+                  Santiago Centro · Metro U. de Chile
                 </div>
               </div>
             </div>
@@ -375,7 +375,7 @@ export default async function LandingPage() {
                 <span className="font-display font-bold text-sm text-[var(--color-navy)]">Nails Yurany</span>
               </div>
               <p className="text-xs text-[var(--color-ink-secondary)] leading-relaxed">
-                Manicurista profesional especializada en nail art, gel y acrílico. Santiago, Chile.
+                Manicurista profesional especializada en nail art, gel y acrílico. Santiago Centro · Metro U. de Chile.
               </p>
             </div>
 
@@ -402,7 +402,7 @@ export default async function LandingPage() {
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2.5 text-xs text-[var(--color-ink-secondary)]">
                   <MapPin size={13} className="text-[var(--color-primary-dark)] shrink-0" />
-                  Santiago, Chile
+                  Santiago Centro · Metro U. de Chile
                 </div>
                 <a
                   href="https://www.instagram.com/nails_yurany/"

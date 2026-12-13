@@ -33,7 +33,7 @@ const base = (content: string) => `
 
         <!-- Footer -->
         <tr><td style="background:#FEF5F7;border:1px solid #F9E1E5;border-top:none;border-radius:0 0 16px 16px;padding:20px 40px;text-align:center;">
-          <p style="margin:0;font-size:11px;color:#6A728E;">Nails Yurany · Chile</p>
+          <p style="margin:0;font-size:11px;color:#6A728E;">Nails Yurany · Santiago Centro · Metro U. de Chile</p>
           <p style="margin:4px 0 0;font-size:11px;color:#6A728E;">Este es un correo automático, no respondas a este mensaje.</p>
         </td></tr>
 

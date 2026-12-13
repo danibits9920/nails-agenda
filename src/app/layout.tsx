@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · Nails Yurany",
   },
   description:
-    "Reserva tu cita de manicure, pedicure, gel, acrílico y nail art con Yurany. Agenda online 24/7 en Santiago, Chile.",
+    "Reserva tu cita de manicure, pedicure, gel, acrílico y nail art con Yurany. Agenda online 24/7 en Santiago Centro (Metro U. de Chile).",
   keywords: ["manicure", "pedicure", "gel", "acrílico", "nail art", "uñas", "Santiago", "reserva de citas"],
   openGraph: {
     type: "website",

@@ -28,7 +28,7 @@ Es la agenda de **una sola profesional**, no un marketplace ni software para un 
 
 ## Operating Context
 
-- **Dónde ocurre el servicio:** local/estudio propio con dirección fija en Santiago, Chile. La dirección existe y es publicable, pero todavía no está registrada en el repositorio ni en el sitio (hoy solo dice "Santiago, Chile").
+- **Dónde ocurre el servicio:** estudio en Santiago Centro, Metro U. de Chile.
 - **Horario de atención:** lunes a viernes en dos turnos (08:00–12:00 y 14:00–18:00), sábado solo mañana, domingo cerrado. Es configurable desde el panel (`/admin/horario`), turno por turno y día por día.
 - **Granularidad de la agenda:** los horarios se ofrecen cada 30 minutos y se generan según la duración del servicio elegido (`get_available_slots`).
 - **Catálogo actual:** 10 servicios de 30 a 90 minutos, entre $5.000 y $22.000 CLP, en seis categorías (manicure, pedicure, gel, acrílico, nail art, otros). Las categorías se gestionan desde el panel.
