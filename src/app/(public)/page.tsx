@@ -16,7 +16,9 @@ import {
 export const revalidate = 300
 
 export const metadata: Metadata = {
-  title: 'Nails Yurany — Manicure, Uñas en Gel, Acrílico y Nail Art en Santiago Centro',
+  title: {
+    absolute: 'Nails Yurany — Manicure, Uñas en Gel, Acrílico y Nail Art en Santiago Centro',
+  },
   description:
     'Reserva tu hora online 24/7 de manicure, pedicure, uñas en gel, acrílico y nail art en Santiago Centro, a pasos de Metro U. de Chile. Precios claros y disponibilidad real.',
   alternates: {

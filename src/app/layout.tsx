@@ -37,9 +37,6 @@ export const metadata: Metadata = {
     "esmaltado semipermanente Santiago",
     "Nails Yurany",
   ],
-  alternates: {
-    canonical: "/",
-  },
   robots: {
     index: true,
     follow: true,
