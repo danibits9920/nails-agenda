@@ -404,14 +404,24 @@ export default async function LandingPage() {
                   <MapPin size={13} className="text-[var(--color-primary-dark)] shrink-0" />
                   Santiago, Chile
                 </div>
-                <div className="flex items-center gap-2.5 text-xs text-[var(--color-ink-secondary)]">
+                <a
+                  href="https://www.instagram.com/nails_yurany/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-navy)] transition-colors"
+                >
                   <AtSign size={13} className="text-[var(--color-primary-dark)] shrink-0" />
-                  @nailsartyurany
-                </div>
-                <div className="flex items-center gap-2.5 text-xs text-[var(--color-ink-secondary)]">
+                  @nails_yurany
+                </a>
+                <a
+                  href="https://wa.me/56937213638"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-navy)] transition-colors"
+                >
                   <Phone size={13} className="text-[var(--color-primary-dark)] shrink-0" />
-                  WhatsApp disponible
-                </div>
+                  +56 9 3721 3638
+                </a>
               </div>
             </div>
           </div>

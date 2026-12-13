@@ -76,17 +76,17 @@ Los seis estados de cita —Pendiente, Confirmada, En curso, Completada, Cancela
 
 - **Nombre:** Nails Yurany.
 - **Logo real:** `public/LOGO YURANY.png` — activo oficial confirmado por la usuaria. Hoy **no se usa en ninguna parte de la interfaz**: la marca se representa con un círculo degradado y un ícono. Pesa 1,4 MB sin optimizar.
-- **Instagram real:** `@nailsartyurany`. Aparece en el footer como texto plano, sin enlace.
-- **WhatsApp / teléfono real:** existe y es publicable. El número todavía no está registrado en el repositorio; el footer solo dice "WhatsApp disponible".
-- **Dominio de marca:** `nailsartyurany.cl` (usado como remitente de los emails).
+- **Instagram real:** `@nails_yurany` (`https://www.instagram.com/nails_yurany/`).
+- **WhatsApp / teléfono real:** `+56 9 3721 3638` (`https://wa.me/56937213638`).
+- **Dominio de marca:** `nailsyurany.com` (usado para el sitio y remitente de los emails).
 - **Voz:** primera persona de Yurany, cercana y tuteo, dirigida en femenino a la clienta ("Hola, soy Yurany", "¿Lista para consentir tus manos?"). Español de Chile.
 
 ## Evidence on Hand
 
 **Real y utilizable:**
 - Logo oficial en `public/LOGO YURANY.png`.
-- Cuenta de Instagram `@nailsartyurany`.
-- Número de WhatsApp real (pendiente de registrar aquí).
+- Cuenta de Instagram `@nails_yurany` (`https://www.instagram.com/nails_yurany/`).
+- Número de WhatsApp real (`+56 9 3721 3638`).
 - **Fotos propias de trabajos hechos por Yurany** — confirmadas como existentes y utilizables, pero todavía **no están en el repositorio**: `public/` solo contiene el logo y los SVG que dejó `create-next-app`.
 - Catálogo real de 10 servicios con precios y duraciones (`supabase/migrations/004_seed.sql`).
 - Horario real de atención (`supabase/migrations/005_business_hours.sql`).

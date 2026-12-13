@@ -23,7 +23,25 @@ export default function MantenimientoPage() {
         </div>
 
         <p className="text-xs text-[var(--color-ink-muted)]">
-          Para agendar tu cita contáctanos directamente por WhatsApp o Instagram.
+          Para agendar tu cita contáctanos directamente por{' '}
+          <a
+            href="https://wa.me/56937213638"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-[var(--color-navy)] transition-colors"
+          >
+            WhatsApp
+          </a>{' '}
+          o{' '}
+          <a
+            href="https://www.instagram.com/nails_yurany/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-[var(--color-navy)] transition-colors"
+          >
+            Instagram
+          </a>
+          .
         </p>
       </div>
     </div>
