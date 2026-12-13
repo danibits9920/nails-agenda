@@ -1,6 +1,10 @@
+import type { Metadata } from 'next'
 import { Wrench } from 'lucide-react'
 
-export const metadata = { title: 'En mantenimiento — Nails Yurany' }
+export const metadata: Metadata = {
+  title: 'En mantenimiento',
+  robots: { index: false, follow: false },
+}
 
 export default function MantenimientoPage() {
   return (

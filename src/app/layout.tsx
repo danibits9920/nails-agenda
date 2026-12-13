@@ -16,33 +16,57 @@ const inter = Inter({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const siteUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://nailsyurany.com").replace(/\/$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Nails Yurany — Agenda Online",
+    default: "Nails Yurany — Manicure, Uñas en Gel, Acrílico y Nail Art en Santiago Centro",
     template: "%s · Nails Yurany",
   },
   description:
-    "Reserva tu cita de manicure, pedicure, gel, acrílico y nail art con Yurany. Agenda online 24/7 en Santiago Centro (Metro U. de Chile).",
-  keywords: ["manicure", "pedicure", "gel", "acrílico", "nail art", "uñas", "Santiago", "reserva de citas"],
+    "Estudio de manicure, pedicure, uñas en gel, acrílico y nail art en Santiago Centro, a pasos de Metro U. de Chile. Revisa precios y reserva tu hora online 24/7.",
+  keywords: [
+    "manicure Santiago Centro",
+    "uñas Santiago Centro",
+    "manicure Metro U de Chile",
+    "uñas en gel Santiago Centro",
+    "uñas acrílicas Santiago Centro",
+    "nail art Santiago Centro",
+    "pedicure Santiago Centro",
+    "esmaltado semipermanente Santiago",
+    "Nails Yurany",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "es_CL",
     url: siteUrl,
     siteName: "Nails Yurany",
-    title: "Nails Yurany — Agenda Online",
+    title: "Nails Yurany — Manicure y Nail Art en Santiago Centro (Metro U. de Chile)",
     description:
-      "Reserva tu cita de manicure, pedicure, gel, acrílico y nail art con Yurany. Agenda online 24/7.",
+      "Reserva tu cita de manicure, pedicure, gel, acrílico y nail art en Santiago Centro, a pasos de Metro U. de Chile. Agenda online 24/7.",
     // Sin esto, compartir el enlace no mostraba ninguna imagen.
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Nails Yurany" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Nails Yurany — Estudio de uñas en Santiago Centro" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nails Yurany — Agenda Online",
+    title: "Nails Yurany — Manicure y Nail Art en Santiago Centro",
     description:
-      "Reserva tu cita de manicure, pedicure, gel, acrílico y nail art con Yurany. Agenda online 24/7.",
+      "Reserva tu cita de manicure, pedicure, gel, acrílico y nail art en Santiago Centro (Metro U. de Chile). Agenda online 24/7.",
     images: ["/og.png"],
   },
 };
@@ -62,7 +86,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="es"
+      lang="es-CL"
       className={cn("h-full", "antialiased", playfair.variable, inter.variable, "font-sans")}
     >
       <body className="min-h-full flex flex-col">

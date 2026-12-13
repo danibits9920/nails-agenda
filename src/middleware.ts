@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const ADMIN_PATH   = process.env.NEXT_PUBLIC_ADMIN_PATH ?? 'admin'
+const ADMIN_PATH    = process.env.NEXT_PUBLIC_ADMIN_PATH ?? 'admin'
 const ADMIN_SEGMENT = `/${ADMIN_PATH}`
 
 async function isMaintenanceMode(): Promise<boolean> {
@@ -24,21 +24,31 @@ async function isMaintenanceMode(): Promise<boolean> {
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname
 
+  // Never intercept API routes (cron, calendar .ics, webhooks)
+  if (path.startsWith('/api/')) {
+    return NextResponse.next()
+  }
+
   // If a custom admin path is set, block direct /admin/* access
   if (ADMIN_PATH !== 'admin' && (path === '/admin' || path.startsWith('/admin/'))) {
     return NextResponse.redirect(new URL('/', request.url))
   }
 
   const isAdminRoute = path === ADMIN_SEGMENT || path.startsWith(ADMIN_SEGMENT + '/')
+  const isAuthRoute  = isAdminRoute || path === '/login'
 
   // Maintenance mode check — skip for admin, login and maintenance page itself
-  const isPublicRoute = !isAdminRoute && path !== '/login' && path !== '/mantenimiento'
-  if (isPublicRoute && await isMaintenanceMode()) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/mantenimiento'
-    return NextResponse.redirect(url)
+  if (!isAuthRoute && path !== '/mantenimiento') {
+    if (await isMaintenanceMode()) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/mantenimiento'
+      return NextResponse.redirect(url)
+    }
+    // Public routes do not require session checks — skip Supabase Auth round-trip for faster TTFB/SEO
+    return NextResponse.next()
   }
 
+  // Only /admin/* and /login verify Supabase Auth session
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -91,5 +101,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm)$).*)',
+  ],
 }

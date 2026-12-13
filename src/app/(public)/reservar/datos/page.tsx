@@ -1,9 +1,15 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import StepperHeader from '@/components/ui/StepperHeader'
 import DatosForm from './DatosForm'
 import { notFound } from 'next/navigation'
 import { formatCLP, formatDate, formatTime } from '@/lib/utils'
 import { Clock, CalendarDays } from 'lucide-react'
+
+export const metadata: Metadata = {
+  title: 'Tus datos de reserva',
+  robots: { index: false, follow: false },
+}
 
 export default async function DatosPage({ searchParams }: {
   searchParams: Promise<{ service?: string; fecha?: string; start?: string; end?: string }>

@@ -1,10 +1,26 @@
-import { createClient } from '@/lib/supabase/server'
+import type { Metadata } from 'next'
+import { createPublicClient } from '@/lib/supabase/public'
 import StepperHeader from '@/components/ui/StepperHeader'
 import ServiceSelector from './ServiceSelector'
+import { SITE_URL } from '@/lib/seo/site'
+
+export const metadata: Metadata = {
+  title: 'Reservar Hora Online — Santiago Centro (Metro U. de Chile)',
+  description:
+    'Agenda tu cita de manicure, pedicure, uñas en gel, acrílico o nail art online 24/7 con disponibilidad real en Nails Yurany, Santiago Centro.',
+  alternates: {
+    canonical: '/reservar',
+  },
+  openGraph: {
+    title: 'Reservar Hora Online · Nails Yurany',
+    description: 'Elige tu servicio, fecha y hora disponible al instante en Santiago Centro (Metro U. de Chile).',
+    url: `${SITE_URL}/reservar`,
+  },
+}
 
 export default async function ReservarPage({ searchParams }: { searchParams: Promise<{ service?: string }> }) {
   const { service: selectedId } = await searchParams
-  const supabase = await createClient()
+  const supabase = createPublicClient()
 
   const [{ data: services }, { data: rawCategories }] = await Promise.all([
     supabase.from('services')

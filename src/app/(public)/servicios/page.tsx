@@ -1,8 +1,29 @@
-import { createClient } from '@/lib/supabase/server'
+import type { Metadata } from 'next'
+import { createPublicClient } from '@/lib/supabase/public'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import ServiciosClient from './ServiciosClient'
 import BrandMark from '@/components/ui/BrandMark'
+import JsonLd from '@/components/seo/JsonLd'
+import { buildBreadcrumbSchema } from '@/lib/seo/schemas'
+import { SITE_URL, categoryToUrlSlug } from '@/lib/seo/site'
+
+export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Servicios y Precios de Manicure, Gel, Acrílico y Nail Art en Santiago Centro',
+  description:
+    'Conoce todos los servicios, duraciones y precios en CLP de Nails Yurany en Santiago Centro (Metro U. de Chile): manicure, pedicure, gel UV, acrílico y nail art.',
+  alternates: {
+    canonical: '/servicios',
+  },
+  openGraph: {
+    title: 'Servicios y Precios · Nails Yurany (Santiago Centro)',
+    description:
+      'Catálogo completo de manicure, pedicure, uñas en gel, acrílico y nail art cerca de Metro U. de Chile. Reserva online 24/7.',
+    url: `${SITE_URL}/servicios`,
+  },
+}
 
 const CATEGORY_STYLES: Record<string, { pill: string; dot: string }> = {
   manicure: { pill: 'bg-[var(--color-primary-light)]/40 text-[var(--color-primary-dark)]',  dot: 'bg-[var(--color-primary)]'      },
@@ -13,7 +34,7 @@ const CATEGORY_STYLES: Record<string, { pill: string; dot: string }> = {
   otros:    { pill: 'bg-[var(--color-cream)] text-[var(--color-ink-secondary)]',              dot: 'bg-[var(--color-ink-muted)]'    } }
 
 export default async function ServiciosPublicosPage() {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
 
   const [{ data: services }, { data: rawCategories }] = await Promise.all([
     supabase.from('services')
@@ -61,8 +82,14 @@ export default async function ServiciosPublicosPage() {
     ...s!,
     images: imagesByService[s!.id] ?? [] }))
 
+  const breadcrumb = buildBreadcrumbSchema([
+    { name: 'Inicio', url: SITE_URL },
+    { name: 'Servicios', url: `${SITE_URL}/servicios` },
+  ])
+
   return (
     <div className="min-h-screen bg-[var(--color-cream)] selection:bg-[var(--color-primary-light)]">
+      <JsonLd data={breadcrumb} />
 
       {/* ── Nav ── */}
       <nav className="sticky top-0 z-50 bg-[var(--color-cream)]/90 backdrop-blur-xl border-b border-[var(--color-border-soft)]">
@@ -107,6 +134,26 @@ export default async function ServiciosPublicosPage() {
         categoryLabels={CATEGORY_LABELS}
         categoryStyles={CATEGORY_STYLES}
       />
+
+      {/* ── Enlaces SEO por categoría ── */}
+      {categories.length > 0 && (
+        <section className="max-w-4xl mx-auto px-5 pb-12 pt-4 border-t border-[var(--color-border-soft)]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-ink-tertiary)] mb-3">
+            Explorar por categoría en Santiago Centro
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {categories.map(cat => (
+              <Link
+                key={cat}
+                href={`/servicios/${categoryToUrlSlug(cat)}`}
+                className="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-white border border-[var(--color-border)] text-[var(--color-ink-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-navy)] transition-colors"
+              >
+                {CATEGORY_LABELS[cat] ?? cat} en Santiago Centro
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

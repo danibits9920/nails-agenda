@@ -1,13 +1,28 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { formatCLP } from '@/lib/utils'
 import BrandMark from '@/components/ui/BrandMark'
 import HeroVideo from '@/components/motion/HeroVideo'
+import JsonLd from '@/components/seo/JsonLd'
+import { buildFaqSchema, buildNailSalonSchema } from '@/lib/seo/schemas'
+import { HOME_FAQ } from '@/lib/seo/site'
 import {
   Clock, Sparkles, MapPin,
   AtSign, Phone, CheckCircle2, ChevronRight, ChevronDown,
 } from 'lucide-react'
+
+export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Nails Yurany — Manicure, Uñas en Gel, Acrílico y Nail Art en Santiago Centro',
+  description:
+    'Reserva tu hora online 24/7 de manicure, pedicure, uñas en gel, acrílico y nail art en Santiago Centro, a pasos de Metro U. de Chile. Precios claros y disponibilidad real.',
+  alternates: {
+    canonical: '/',
+  },
+}
 
 const CATEGORY_LABELS: Record<string, string> = {
   manicure: 'Manicure',
@@ -35,17 +50,40 @@ const STATS = [
   { value: '100%', label: 'Materiales premium', color: 'var(--color-navy)' },
 ]
 
+const FOOTER_CATEGORY_LINKS = [
+  { label: 'Manicure', slug: 'manicure' },
+  { label: 'Pedicure', slug: 'pedicure' },
+  { label: 'Gel',      slug: 'gel' },
+  { label: 'Acrílico', slug: 'acrilico' },
+  { label: 'Nail Art', slug: 'nail-art' },
+]
+
 export default async function LandingPage() {
-  const supabase = await createClient()
-  const { data: services } = await supabase
-    .from('services')
-    .select('id, name, description, category, duration_minutes, price, service_images(url, display_order)')
-    .eq('is_active', true)
-    .order('category')
-    .limit(6)
+  const supabase = createPublicClient()
+  const [{ data: allServices }, { data: hours }] = await Promise.all([
+    supabase
+      .from('services')
+      .select('id, name, description, category, duration_minutes, price, service_images(url, display_order)')
+      .eq('is_active', true)
+      .order('category')
+      .order('name'),
+    supabase
+      .from('business_hours')
+      .select('day_of_week, start_time_1, end_time_1, start_time_2, end_time_2, is_active')
+      .order('day_of_week'),
+  ])
+
+  const services = (allServices ?? []).slice(0, 6)
+  const salonSchema = buildNailSalonSchema({
+    services: allServices ?? [],
+    hours: hours ?? [],
+  })
+  const faqSchema = buildFaqSchema(HOME_FAQ)
 
   return (
     <div className="min-h-screen bg-[var(--color-cream)] selection:bg-[var(--color-primary-light)]">
+      <JsonLd data={salonSchema} />
+      <JsonLd data={faqSchema} />
 
       {/* ── Portada ──────────────────────────────────────────────────
           Video a sangre completa bajo un velo de papel crema que se abre
@@ -340,6 +378,38 @@ export default async function LandingPage() {
         </div>
       </section>
 
+      {/* ── Preguntas frecuentes ─────────────────────────────────────── */}
+      <section id="preguntas-frecuentes" className="max-w-3xl mx-auto px-5 py-16">
+        <div data-reveal className="text-center mb-10">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-primary-dark)] mb-1.5">
+            Resuelve tus dudas
+          </p>
+          <h2 className="font-display text-2xl md:text-3xl font-bold text-[var(--color-navy)] tracking-tight">
+            Preguntas frecuentes
+          </h2>
+        </div>
+
+        <div data-reveal className="space-y-3">
+          {HOME_FAQ.map(item => (
+            <details
+              key={item.question}
+              className="group bg-white rounded-2xl border border-[var(--color-border)] open:border-[var(--color-primary)] transition-colors"
+            >
+              <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none font-semibold text-sm text-[var(--color-navy)] select-none">
+                <span>{item.question}</span>
+                <ChevronDown
+                  size={16}
+                  className="text-[var(--color-primary-dark)] shrink-0 transition-transform duration-200 group-open:rotate-180"
+                />
+              </summary>
+              <p className="px-5 pb-4 text-xs sm:text-sm text-[var(--color-ink-secondary)] leading-relaxed">
+                {item.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       {/* ── CTA final ────────────────────────────────────────────────── */}
       <section className="max-w-5xl mx-auto px-5 pb-16">
         <div data-reveal className="relative overflow-hidden rounded-3xl border border-[var(--color-primary)]/20 shadow-[var(--shadow-card)]">
@@ -383,13 +453,13 @@ export default async function LandingPage() {
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink-secondary)] mb-4">Servicios</p>
               <ul className="space-y-2">
-                {['Manicure', 'Pedicure', 'Gel', 'Acrílico', 'Nail Art'].map(s => (
-                  <li key={s}>
+                {FOOTER_CATEGORY_LINKS.map(cat => (
+                  <li key={cat.slug}>
                     <Link
-                      href="/servicios"
+                      href={`/servicios/${cat.slug}`}
                       className="text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-navy)] transition-colors"
                     >
-                      {s}
+                      {cat.label}
                     </Link>
                   </li>
                 ))}

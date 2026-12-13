@@ -1,9 +1,15 @@
+import type { Metadata } from 'next'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { formatCLP, formatDate, formatTime } from '@/lib/utils'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { CheckCircle, CalendarDays, CalendarPlus, Clock, Scissors } from 'lucide-react'
 import BrandMark from '@/components/ui/BrandMark'
+
+export const metadata: Metadata = {
+  title: 'Reserva confirmada',
+  robots: { index: false, follow: false },
+}
 import { googleCalendarUrl } from '@/lib/calendario'
 import { manageUrl } from '@/lib/resend/emails'
 

@@ -1,7 +1,13 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import StepperHeader from '@/components/ui/StepperHeader'
 import HorarioSelector from './HorarioSelector'
 import { notFound } from 'next/navigation'
+
+export const metadata: Metadata = {
+  title: 'Elegir fecha y hora',
+  robots: { index: false, follow: false },
+}
 
 export default async function HorarioPage({ searchParams }: { searchParams: Promise<{ service?: string; fecha?: string }> }) {
   const { service: serviceId, fecha } = await searchParams
