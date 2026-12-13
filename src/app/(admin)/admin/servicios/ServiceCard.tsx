@@ -1,9 +1,11 @@
 'use client'
 import { useId, useState, useTransition } from 'react'
-import { Clock, Pencil, X, Check, Loader2 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Clock, Pencil, Trash2, X, Check, Loader2 } from 'lucide-react'
 import { formatCLP } from '@/lib/utils'
-import { upsertService } from '@/app/actions/services'
+import { upsertService, deleteService } from '@/app/actions/services'
 import { toast } from 'sonner'
+import ConfirmModal from '@/components/ui/ConfirmModal'
 import ToggleActive from './ToggleActive'
 import ServiceImageGallery, { type ServiceImage } from './ServiceImageGallery'
 import type { Category } from './CategoryManager'
@@ -21,8 +23,10 @@ type Service = {
 const inputClass = 'w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] bg-white text-base md:text-sm text-[var(--color-navy)] focus-visible:border-[var(--color-primary-dark)] transition-all shadow-sm'
 
 export default function ServiceCard({ svc, images, categories }: { svc: Service; images: ServiceImage[]; categories: Category[] }) {
-  const [editing, setEditing] = useState(false)
-  const [isPending, start]    = useTransition()
+  const router = useRouter()
+  const [editing, setEditing]             = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [isPending, start]                = useTransition()
   // Se renderiza una tarjeta por servicio: los ids tienen que ser únicos por
   // instancia o las etiquetas apuntarían todas al primer formulario.
   const id = useId()
@@ -31,11 +35,30 @@ export default function ServiceCard({ svc, images, categories }: { svc: Service;
     start(async () => {
       const result = await upsertService(formData)
       if (result?.error) toast.error(result.error)
-      else { toast.success('Servicio guardado'); setEditing(false) }
+      else { toast.success('Servicio guardado'); setEditing(false); router.refresh() }
+    })
+  }
+
+  function handleDelete() {
+    setConfirmDelete(false)
+    start(async () => {
+      const result = await deleteService(svc.id)
+      if (result?.error) toast.error(result.error)
+      else { toast.success('Servicio eliminado'); router.refresh() }
     })
   }
 
   return (
+    <>
+      <ConfirmModal
+        open={confirmDelete}
+        title={`¿Eliminar "${svc.name}"?`}
+        description="Se borrará este servicio y sus fotos del catálogo. Si solo quieres ocultarlo temporalmente, usa el interruptor para desactivarlo."
+        confirmLabel="Eliminar"
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(false)}
+      />
+
     <div className={[
       'rounded-2xl border transition-all duration-200',
       editing
@@ -61,6 +84,15 @@ export default function ServiceCard({ svc, images, categories }: { svc: Service;
                 className="tap-target p-2 rounded-lg text-[var(--color-ink-muted)] hover:text-[var(--color-navy)] hover:bg-[var(--color-surface-container-low)] transition-colors"
               >
                 <Pencil size={14} />
+              </button>
+              <button
+                onClick={() => setConfirmDelete(true)}
+                disabled={isPending}
+                aria-label="Eliminar servicio"
+                title="Eliminar servicio"
+                className="tap-target p-2 rounded-lg text-[var(--color-ink-muted)] hover:text-[var(--color-error-text)] hover:bg-[var(--color-error-bg)] disabled:opacity-40 transition-colors"
+              >
+                <Trash2 size={14} />
               </button>
               <ToggleActive id={svc.id} isActive={svc.is_active} />
             </div>
@@ -168,5 +200,6 @@ export default function ServiceCard({ svc, images, categories }: { svc: Service;
         </form>
       )}
     </div>
+    </>
   )
 }

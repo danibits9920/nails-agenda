@@ -2,6 +2,15 @@
 import { requireAdmin } from '@/lib/auth-guard'
 import { revalidatePath } from 'next/cache'
 import { mensajeDeError } from '@/lib/errors'
+import { todayInBusinessTz } from '@/lib/tz'
+
+function revalidateCatalog() {
+  revalidatePath('/admin/servicios')
+  revalidatePath('/servicios')
+  revalidatePath('/')
+  revalidatePath('/reservar')
+  revalidatePath('/sitemap.xml')
+}
 
 // Tipos de imagen permitidos para subir (evita SVG con script → XSS,
 // ya que el bucket es público y se sirve por URL directa).
@@ -22,8 +31,7 @@ export async function toggleServiceActive(id: string, isActive: boolean) {
   if (error) {
     return { error: mensajeDeError(error, 'No se pudo cambiar la disponibilidad del servicio.') }
   }
-  revalidatePath('/admin/servicios')
-  revalidatePath('/servicios')
+  revalidateCatalog()
   return { success: true }
 }
 
@@ -67,8 +75,54 @@ export async function upsertService(formData: FormData) {
         : 'No se pudo crear el servicio.'),
     }
   }
-  revalidatePath('/admin/servicios')
-  revalidatePath('/servicios')
+  revalidateCatalog()
+  return { success: true }
+}
+
+export async function deleteService(id: string) {
+  const gate = await requireAdmin()
+  if (!gate.ok) return { error: gate.error }
+  const { supabase } = gate
+
+  const today = todayInBusinessTz()
+  const { count: activeCount, error: checkError } = await supabase
+    .from('appointments')
+    .select('*', { count: 'exact', head: true })
+    .eq('service_id', id)
+    .gte('date', today)
+    .in('status', ['pending', 'confirmed', 'in_progress'])
+
+  if (checkError) {
+    return { error: mensajeDeError(checkError, 'No se pudo verificar si el servicio tiene citas próximas.') }
+  }
+
+  if ((activeCount ?? 0) > 0) {
+    return {
+      error: `Este servicio tiene ${activeCount} cita${activeCount === 1 ? '' : 's'} próxima${activeCount === 1 ? '' : 's'} activa${activeCount === 1 ? '' : 's'}. Desactívalo en lugar de eliminarlo o reagenda esas citas primero.`,
+    }
+  }
+
+  // Borrar archivos del bucket Storage para no dejar imágenes huérfanas
+  const { data: imgs } = await supabase
+    .from('service_images')
+    .select('storage_path')
+    .eq('service_id', id)
+
+  const paths = (imgs ?? []).map(i => i.storage_path).filter(Boolean)
+  if (paths.length > 0) {
+    await supabase.storage.from('service-images').remove(paths)
+  }
+
+  const { error } = await supabase
+    .from('services')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    return { error: mensajeDeError(error, 'No se pudo eliminar el servicio. Intenta de nuevo.') }
+  }
+
+  revalidateCatalog()
   return { success: true }
 }
 
@@ -108,8 +162,7 @@ export async function uploadServiceImage(serviceId: string, formData: FormData) 
     return { error: mensajeDeError(dbError, 'La foto se subió pero no se pudo asociar al servicio.') }
   }
 
-  revalidatePath('/admin/servicios')
-  revalidatePath('/servicios')
+  revalidateCatalog()
   return { success: true }
 }
 
@@ -129,7 +182,6 @@ export async function deleteServiceImage(id: string, storagePath: string) {
     return { error: mensajeDeError(error, 'No se pudo eliminar la foto. Intenta de nuevo.') }
   }
 
-  revalidatePath('/admin/servicios')
-  revalidatePath('/servicios')
+  revalidateCatalog()
   return { success: true }
 }
